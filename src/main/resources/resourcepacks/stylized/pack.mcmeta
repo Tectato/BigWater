@@ -6,7 +6,7 @@
 	"max_inclusive": 64
     },
     "min_format": [13, 0],
-    "max_format": [100, 50],
+    "max_format": [200, 50],
     "description": "By Tec"
   },
   "meta": {
