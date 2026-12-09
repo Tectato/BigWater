@@ -69,14 +69,14 @@ public class ConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         //renderBackground(context, mouseX, mouseY, delta);
-        backButton.extractRenderState(graphics, mouseX, mouseY, delta);
+        backButton.extractRenderState(graphics);
         graphics.text(font, "Standard texture scale:", 32, scaleInput.getY() + 4, 0xFFFFFFFF);
-        scaleInput.extractRenderState(graphics, mouseX, mouseY, delta);
+        scaleInput.extractRenderState(graphics);
         graphics.text(font, "Override pack-provided settings:", 32, overrideInput.getY() + 4, 0xFFFFFFFF);
-        overrideInput.extractRenderState(graphics, mouseX, mouseY, delta);
+        overrideInput.extractRenderState(graphics);
     }
 
     @Override
