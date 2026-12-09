@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.FluidRenderer;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -85,44 +86,7 @@ public class FluidRendererMixin implements FluidRendererAccess {
             method = "tesselate(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/client/renderer/block/FluidRenderer$Output;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)V",
             locals = LocalCapture.CAPTURE_FAILSOFT
     )
-    public void isFaceOccludedInject(BlockAndTintGetter level, BlockPos pos, FluidRenderer.Output output, BlockState blockState, FluidState fluidState, CallbackInfo ci,
-                                        BlockState blockStateDown,
-                                        FluidState fluidStateDown,
-                                        BlockState blockStateUp,
-                                        FluidState fluidStateUp,
-                                        BlockState blockStateNorth,
-                                        FluidState fluidStateNorth,
-                                        BlockState blockStateSouth,
-                                        FluidState fluidStateSouth,
-                                        BlockState blockStateWest,
-                                        FluidState fluidStateWest,
-                                        BlockState blockStateEast,
-                                        FluidState fluidStateEast,
-                                        boolean renderUp,
-                                        boolean renderDown,
-                                        boolean renderNorth,
-                                        boolean renderSouth,
-                                        boolean renderWest,
-                                        boolean renderEast,
-                                        FluidModel model,
-                                        VertexConsumer builder,
-                                        int tintColor,
-                                        CardinalLighting cardinalLighting,
-                                        Fluid type,
-                                        float heightNorthEast,
-                                        float heightNorthWest,
-                                        float heightSouthEast,
-                                        float heightSouthWest,
-                                        float heightSelf,
-                                        float x,
-                                        float y,
-                                        float z,
-                                        float offs,
-                                        float bottomOffs,
-                                        int sideLightCoords,
-                                        Iterator<?> var40,
-                                        Direction faceDir
-                                     ){
+    public void isFaceOccludedInject(BlockAndTintGetter level, BlockPos pos, FluidRenderer.Output output, BlockState blockState, FluidState fluidState, CallbackInfo ci, BlockState blockStateDown, FluidState fluidStateDown, BlockState blockStateUp, FluidState fluidStateUp, BlockState blockStateNorth, FluidState fluidStateNorth, BlockState blockStateSouth, FluidState fluidStateSouth, BlockState blockStateWest, FluidState fluidStateWest, BlockState blockStateEast, FluidState fluidStateEast, boolean renderUp, boolean renderDown, boolean renderNorth, boolean renderSouth, boolean renderWest, boolean renderEast, FluidModel model, ChunkSectionLayer layer, int tintColor, CardinalLighting cardinalLighting, Fluid type, float heightSelf, float heightNorthEast, float heightNorthWest, float heightSouthEast, float heightSouthWest, float x, float y, float z, float offs, float bottomOffs, int sideLightCoords, Iterator var40, Direction faceDir, float hh0, float hh1, float x0, float z0, float x1, float z1, boolean renderCondition, BlockState faceState){
         bigwater$setDirection(faceDir);
     }
 

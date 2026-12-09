@@ -133,21 +133,21 @@ abstract class SodiumFluidRendererRedirect {
         }*/
 
         float scalant = scaleData.getB();
-        float uMin = quad.getTexU(1);
-        float vMin = quad.getTexV(0);
-        float uMax = quad.getTexU(3);
-        float vMax = quad.getTexV(2);
+        float uMin = quad.sodium$getTexU(1);
+        float vMin = quad.sodium$getTexV(0);
+        float uMax = quad.sodium$getTexU(3);
+        float vMax = quad.sodium$getTexV(2);
         float width = uMax - uMin;
         float height = vMax - vMin;
         ModelQuadViewMutable quadMutable = (ModelQuadViewMutable)quad;
-        quadMutable.setTexU(0, BigWater.modCoord(quad.getTexU(0),uPos,uMin,width,scalant));
-        quadMutable.setTexV(0, BigWater.modCoord(quad.getTexV(0),vPos,vMin,height,scalant));
-        quadMutable.setTexU(1, BigWater.modCoord(quad.getTexU(1),uPos,uMin,width,scalant));
-        quadMutable.setTexV(1, BigWater.modCoord(quad.getTexV(1),vPos,vMin,height,scalant));
-        quadMutable.setTexU(2, BigWater.modCoord(quad.getTexU(2),uPos,uMin,width,scalant));
-        quadMutable.setTexV(2, BigWater.modCoord(quad.getTexV(2),vPos,vMin,height,scalant));
-        quadMutable.setTexU(3, BigWater.modCoord(quad.getTexU(3),uPos,uMin,width,scalant));
-        quadMutable.setTexV(3, BigWater.modCoord(quad.getTexV(3),vPos,vMin,height,scalant));
+        quadMutable.setTexU(0, BigWater.modCoord(quad.sodium$getTexU(0),uPos,uMin,width,scalant));
+        quadMutable.setTexV(0, BigWater.modCoord(quad.sodium$getTexV(0),vPos,vMin,height,scalant));
+        quadMutable.setTexU(1, BigWater.modCoord(quad.sodium$getTexU(1),uPos,uMin,width,scalant));
+        quadMutable.setTexV(1, BigWater.modCoord(quad.sodium$getTexV(1),vPos,vMin,height,scalant));
+        quadMutable.setTexU(2, BigWater.modCoord(quad.sodium$getTexU(2),uPos,uMin,width,scalant));
+        quadMutable.setTexV(2, BigWater.modCoord(quad.sodium$getTexV(2),vPos,vMin,height,scalant));
+        quadMutable.setTexU(3, BigWater.modCoord(quad.sodium$getTexU(3),uPos,uMin,width,scalant));
+        quadMutable.setTexV(3, BigWater.modCoord(quad.sodium$getTexV(3),vPos,vMin,height,scalant));
         writeQuad(builder, collector, material, offset, quad, facing, flip);
     }
 
