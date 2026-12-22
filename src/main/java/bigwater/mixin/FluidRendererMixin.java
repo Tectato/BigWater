@@ -33,7 +33,7 @@ import java.util.Iterator;
 public class FluidRendererMixin implements FluidRendererAccess {
     @Final
     @Shadow
-    public final FluidStateModelSet fluidModels = null;
+    public FluidStateModelSet fluidModels;
 
     @Unique
     BlockPos bigwater$pos;
