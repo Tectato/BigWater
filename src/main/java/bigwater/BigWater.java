@@ -69,15 +69,17 @@ public class BigWater {
 			try(InputStream stream = manager.getResource(entry.getKey()).get().open()) {
 				BufferedReader streamReader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
 				JsonObject json = GsonHelper.parse(streamReader);
-
 				try {
 					int scale = json.get("textureScale").getAsInt();
 					String id = String.valueOf(entry.getKey());
 					id = id.substring("bigwater:config/".length(),id.length() - 5);
 					Pair<Integer, Float> values = new Pair<>(scale, 1.0f/scale);
-					textureScales.put("minecraft:" + id, values);
-					textureScales.put("minecraft:flowing_" + id, values);
-				} catch (Exception e){}
+					textureScales.put("block/" + id, values);
+					if (!(id.endsWith("_still") || id.endsWith("_flow"))) {
+						textureScales.put("block/" + id + "_still", values);
+						textureScales.put("block/" + id + "_flow", values);
+					}
+				} catch (Exception _){}
 
 			} catch(Exception e) {
 				LOGGER.error("[BigWater] Failed to read resource pack settings");

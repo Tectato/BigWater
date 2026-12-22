@@ -34,6 +34,9 @@ public class SodiumFluidRendererMixin implements FluidRendererAccess {
     BlockPos bigwater$pos;
 
     @Unique
+    FluidModel bigwater$sprites;
+
+    @Unique
     FluidState bigwater$state;
 
     @Unique
@@ -47,6 +50,12 @@ public class SodiumFluidRendererMixin implements FluidRendererAccess {
 
     @Override
     public BlockPos bigwater$getPos() {return bigwater$pos;}
+
+    @Override
+    public void bigwater$setSprites(FluidModel sprites){this.bigwater$sprites = sprites;}
+
+    @Override
+    public FluidModel bigwater$getSprites(){return this.bigwater$sprites;}
 
     @Override
     public void bigwater$setFluidState(FluidState state){this.bigwater$state = state;}
@@ -75,6 +84,7 @@ public class SodiumFluidRendererMixin implements FluidRendererAccess {
             method = "render(Lnet/caffeinemc/mods/sodium/client/world/LevelSlice;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;Lnet/caffeinemc/mods/sodium/client/render/chunk/translucent_sorting/TranslucentGeometryCollector;Lnet/caffeinemc/mods/sodium/client/render/chunk/compile/buffers/ChunkModelBuilder;Lnet/caffeinemc/mods/sodium/client/render/chunk/terrain/material/Material;Lnet/caffeinemc/mods/sodium/client/model/color/ColorProvider;Lnet/minecraft/client/renderer/block/FluidModel;)V"
     )
     public void renderHeadInject(LevelSlice level, BlockState blockState, FluidState fluidState, BlockPos blockPos, BlockPos offset, TranslucentGeometryCollector collector, ChunkModelBuilder meshBuilder, Material material, ColorProvider<FluidState> colorProvider, FluidModel sprites, CallbackInfo ci){
+        bigwater$setSprites(sprites);
         bigwater$setPos(blockPos);
         bigwater$setFluidState(fluidState);
         bigwater$setFlow(fluidState.getFlow(level, blockPos));
