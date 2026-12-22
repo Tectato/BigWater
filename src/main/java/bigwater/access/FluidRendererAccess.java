@@ -1,20 +1,24 @@
 package bigwater.access;
 
+import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 
 public interface FluidRendererAccess {
-    void setPos(BlockPos pos);
-    BlockPos getPos();
+    void bigwater$setPos(BlockPos pos);
+    BlockPos bigwater$getPos();
 
-    void setFluidState(FluidState state);
-    FluidState getFluidState();
+    void bigwater$setSprites(FluidModel sprites);
+    FluidModel bigwater$getSprites();
 
-    void setFlow(Vec3 flow);
-    Vec3 getFlow();
+    void bigwater$setFluidState(FluidState state);
+    FluidState bigwater$getFluidState();
 
-    void setDirection(Direction dir);
-    Direction getDirection();
+    void bigwater$setFlow(Vec3 flow);
+    Vec3 bigwater$getFlow();
+
+    void bigwater$setDirection(Direction dir);
+    Direction bigwater$getDirection();
 }
