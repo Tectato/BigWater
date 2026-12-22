@@ -167,11 +167,44 @@ public class BigWater {
 		return texPos;
 	}
 
+	public static double getTexPos(double worldPos, int textureScale, boolean reverseCoords){
+		double texPos = worldPos % textureScale;
+		if (texPos < 0) texPos = textureScale + texPos;
+		if (reverseCoords) texPos = reverseCoord(texPos, textureScale);
+		return texPos;
+	}
+
 	public static float modCoord(float src, int relativePos, float origin, float sideLength, float scalant){
 		return (((src + (sideLength * relativePos) - origin) * scalant)) + origin;
 	}
 
 	public static int reverseCoord(int pos, int textureScale){
 		return (textureScale - pos) - 1;
+	}
+
+	public static double reverseCoord(double pos, int textureScale){
+		return (textureScale - pos) - 1;
+	}
+
+	public static double reboundCoord(double src, double xRot, double yRot, int texWidth){
+		double c1 = src;
+		double c2 = src + xRot;
+		double c3 = src + xRot + yRot;
+		double c4 = src + yRot;
+
+		double min = Math.min(Math.min(c1, c2), Math.min(c3, c4));
+		double max = Math.max(Math.max(c1, c2), Math.max(c3, c4));
+
+		double minError = (min < 0) ? Math.abs(min) : 0f;
+		double maxError = (max > 2 * texWidth) ? max - 2 * texWidth : 0f;
+
+		if (minError == 0 && maxError == 0) return src;
+		if (texWidth > 1) {
+			if (minError > 0) return src + texWidth;
+			else return src - texWidth;
+		} else { // Scale of 1 needs special handling because the texture is too small for diagonal tiling
+			if (minError > 0) return src + Math.max(texWidth / 2f, minError);
+			else return src - Math.max(texWidth / 2f, maxError);
+		}
 	}
 }

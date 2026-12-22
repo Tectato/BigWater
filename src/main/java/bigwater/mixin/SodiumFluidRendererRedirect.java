@@ -10,10 +10,13 @@ import net.caffeinemc.mods.sodium.client.render.chunk.compile.buffers.ChunkModel
 import net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer;
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.Material;
 import net.caffeinemc.mods.sodium.client.render.chunk.translucent_sorting.TranslucentGeometryCollector;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector2d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -21,6 +24,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 import static bigwater.BigWater.getTexPos;
+import static bigwater.BigWater.reboundCoord;
 
 @Mixin(DefaultFluidRenderer.class)
 abstract class SodiumFluidRendererRedirect {
@@ -49,17 +53,23 @@ abstract class SodiumFluidRendererRedirect {
         } else { // Still
             mirrorU = true;
         }
-        if (Math.abs(flow.x) > 0.5d) {
-            uPos = pos.getZ();
-            vPos = pos.getX();
-        } else if (flow.x != 0.0d && flow.z != 0.0d) {
-            uPos = (int) (pos.getX() + (Math.signum(flow.z)) * pos.getZ()); // Doesn't work great, would appreciate other ideas
-            vPos = (int) (pos.getZ() + (Math.signum(flow.x)) * pos.getX());
-        } else {
-            uPos = pos.getX();
-            vPos = pos.getZ();
+
+        if (flow.x != 0.0d && flow.z != 0.0d) { // Diagonal flow
+            if (Math.signum(flow.x) != Math.signum(flow.z)) {
+                bigwater$writeFlowQuad(instance, builder, collector, material, offset, quad, facing, flip, pos, flow.z, flow.x, scaleData);
+            } else  {
+                bigwater$writeFlowQuad(instance, builder, collector, material, offset, quad, facing, flip, pos, flow.x, flow.z, scaleData);
+            }
+        } else { // Orthogonal flow
+            if (Math.abs(flow.x) > 0.5d) {
+                uPos = pos.getZ();
+                vPos = pos.getX();
+            } else {
+                uPos = pos.getX();
+                vPos = pos.getZ();
+            }
+            bigwater$writeFlatQuad(instance, builder, collector, material, offset, quad, facing, flip, getTexPos(uPos, textureScale, !mirrorU), getTexPos(vPos, textureScale, mirrorV), scaleData);
         }
-        bigwater$writeFlatQuad(instance, builder, collector, material, offset, quad, facing, flip, getTexPos(uPos, textureScale, true ^ mirrorU), getTexPos(vPos, textureScale, false ^ mirrorV), scaleData);
     }
 
     @Redirect(
@@ -123,15 +133,6 @@ abstract class SodiumFluidRendererRedirect {
 
     @Unique
     private void bigwater$writeFlatQuad(DefaultFluidRenderer instance, ChunkModelBuilder builder, TranslucentGeometryCollector collector, Material material, BlockPos offset, ModelQuadView quad, ModelQuadFacing facing, boolean flip, int uPos, int vPos, Pair<Integer, Float> scaleData) {
-        /* TODO: handle flowing textures properly
-         * - side faces need to change mapping to be across X/Y or Z/Y
-         * - top faces need to rotate mapping depending on flow direction
-         */
-        /*if(flow.x != 0.0d || flow.z != 0.0d){
-            writeQuad(builder, collector, material, offset, quad, facing, flip);
-            return;
-        }*/
-
         float scalant = scaleData.getB();
         float uMin = quad.sodium$getTexU(1);
         float vMin = quad.sodium$getTexV(0);
@@ -148,6 +149,53 @@ abstract class SodiumFluidRendererRedirect {
         quadMutable.setTexV(2, BigWater.modCoord(quad.sodium$getTexV(2),vPos,vMin,height,scalant));
         quadMutable.setTexU(3, BigWater.modCoord(quad.sodium$getTexU(3),uPos,uMin,width,scalant));
         quadMutable.setTexV(3, BigWater.modCoord(quad.sodium$getTexV(3),vPos,vMin,height,scalant));
+        writeQuad(builder, collector, material, offset, quad, facing, flip);
+    }
+
+    @Unique
+    private void bigwater$writeFlowQuad(DefaultFluidRenderer instance, ChunkModelBuilder builder, TranslucentGeometryCollector collector, Material material, BlockPos offset, ModelQuadView quad, ModelQuadFacing facing, boolean flip, BlockPos blockPos, double flowX, double flowZ, Pair<Integer, Float> scaleData) {
+        float dir = (float) Mth.atan2(flowZ, flowX) - ((float)Math.PI / 2F);
+        Vector2d pos;
+        if (Math.signum(flowX) != Math.signum(flowZ)) {
+            dir += Math.PI;
+            pos = new Vector2d(blockPos.getZ(), -blockPos.getX());
+        } else {
+            dir = -dir;
+            pos = new Vector2d(blockPos.getX(), blockPos.getZ());
+        }
+        Vector2d posRot = pos.rotate(dir);
+        Vector2d xRot = new Vector2d(1,0).rotate(dir);
+        Vector2d yRot = new Vector2d(0,1).rotate(dir);
+
+        TextureAtlasSprite sprite = quad.sodium$getSprite();
+
+        int scale = scaleData.getA();
+        float scalant = scaleData.getB() / 2;
+        float texOffset = 0.25f / scalant;
+
+        double u = getTexPos(posRot.x, scale, flip) + texOffset;
+        double v = getTexPos(posRot.y, scale, flip) + texOffset;
+
+        u = reboundCoord(u, xRot.x, yRot.x, scale);
+        v = reboundCoord(v, xRot.y, yRot.y, scale);
+
+        float u1 = sprite.getU((float) ((u) * scalant));
+        float v1 = sprite.getV((float) ((v) * scalant));
+        float u2 = sprite.getU((float) ((u + yRot.x) * scalant));
+        float v2 = sprite.getV((float) ((v + yRot.y) * scalant));
+        float u3 = sprite.getU((float) ((u + xRot.x + yRot.x) * scalant));
+        float v3 = sprite.getV((float) ((v + xRot.y + yRot.y) * scalant));
+        float u4 = sprite.getU((float) ((u + xRot.x) * scalant));
+        float v4 = sprite.getV((float) ((v + xRot.y) * scalant));
+        ModelQuadViewMutable quadMutable = (ModelQuadViewMutable)quad;
+        quadMutable.setTexU(0, u1);
+        quadMutable.setTexV(0, v1);
+        quadMutable.setTexU(1, u2);
+        quadMutable.setTexV(1, v2);
+        quadMutable.setTexU(2, u3);
+        quadMutable.setTexV(2, v3);
+        quadMutable.setTexU(3, u4);
+        quadMutable.setTexV(3, v4);
         writeQuad(builder, collector, material, offset, quad, facing, flip);
     }
 
