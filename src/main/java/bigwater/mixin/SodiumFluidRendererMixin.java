@@ -28,6 +28,9 @@ public class SodiumFluidRendererMixin implements FluidRendererAccess {
     BlockPos bigwater$pos;
 
     @Unique
+    TextureAtlasSprite[] bigwater$sprites;
+
+    @Unique
     FluidState bigwater$state;
 
     @Unique
@@ -37,10 +40,16 @@ public class SodiumFluidRendererMixin implements FluidRendererAccess {
     Direction bigwater$direction;
 
     @Override
-    public void bigwater$setPos(BlockPos pos){this.bigwater$pos = pos;}
+    public void bigwater$setPos(BlockPos pos){this.pos = pos;}
 
     @Override
-    public BlockPos bigwater$getPos() {return bigwater$pos;}
+    public BlockPos bigwater$getPos() {return pos;}
+
+    @Override
+    public void bigwater$setSprites(TextureAtlasSprite[] sprites){this.bigwater$sprites = sprites;}
+
+    @Override
+    public TextureAtlasSprite[] bigwater$getSprites(){return this.bigwater$sprites;}
 
     @Override
     public void bigwater$setFluidState(FluidState state){this.bigwater$state = state;}
@@ -49,17 +58,16 @@ public class SodiumFluidRendererMixin implements FluidRendererAccess {
     public FluidState bigwater$getFluidState(){return bigwater$state;}
 
     @Override
-    public void bigwater$setFlow(Vec3 flow){this.bigwater$flow = flow;}
+    public void bigwater$setFlow(Vec3 flow){this.flow = flow;}
 
     @Override
-    public Vec3 bigwater$getFlow(){return bigwater$flow;}
+    public Vec3 bigwater$getFlow(){return flow;}
 
     @Override
-    public void bigwater$setDirection(Direction dir){
-        bigwater$direction = dir;}
+    public void bigwater$setDirection(Direction dir){direction = dir;}
 
     @Override
-    public Direction bigwater$getDirection(){return bigwater$direction;}
+    public Direction bigwater$getDirection(){return direction;}
 
 
     @Inject(
@@ -69,6 +77,7 @@ public class SodiumFluidRendererMixin implements FluidRendererAccess {
             method = "render(Lnet/caffeinemc/mods/sodium/client/world/LevelSlice;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;Lnet/caffeinemc/mods/sodium/client/render/chunk/translucent_sorting/TranslucentGeometryCollector;Lnet/caffeinemc/mods/sodium/client/render/chunk/compile/buffers/ChunkModelBuilder;Lnet/caffeinemc/mods/sodium/client/render/chunk/terrain/material/Material;Lnet/caffeinemc/mods/sodium/client/model/color/ColorProvider;[Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V"
     )
     public void renderHeadInject(LevelSlice level, BlockState blockState, FluidState fluidState, BlockPos blockPos, BlockPos offset, TranslucentGeometryCollector collector, ChunkModelBuilder meshBuilder, Material material, ColorProvider<FluidState> colorProvider, TextureAtlasSprite[] sprites, CallbackInfo ci){
+        bigwater$setSprites(sprites);
         bigwater$setPos(blockPos);
         bigwater$setFluidState(fluidState);
         bigwater$setFlow(fluidState.getFlow(level, blockPos));
@@ -87,7 +96,7 @@ public class SodiumFluidRendererMixin implements FluidRendererAccess {
             locals = LocalCapture.CAPTURE_FAILSOFT
     )
     public void renderDirInject(LevelSlice level, BlockState blockState, FluidState fluidState, BlockPos blockPos, BlockPos offset, TranslucentGeometryCollector collector, ChunkModelBuilder meshBuilder, Material material, ColorProvider<FluidState> colorProvider, TextureAtlasSprite[] sprites, CallbackInfo ci, @Local Direction dir){
-            bigwater$setDirection(dir);
+        bigwater$setDirection(dir);
     }
 
     public TextureAtlasSprite tryReplaceSprite(TextureAtlasSprite original){
