@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -86,10 +87,13 @@ public class BigWater {
 				LOGGER.error(String.valueOf(e));
 			}
 		}
-
+		
 		fluidTextures.clear();
-		checkCustomTextures("water"); // TODO: make this run for any registered fluids
-		checkCustomTextures("lava");
+
+		BuiltInRegistries.FLUID.forEach(fluid -> {
+			Identifier id = BuiltInRegistries.FLUID.getKey(fluid);
+			checkCustomTextures(id);
+		});
 
 		/*for(String key : fluidTextures.keySet()){
 			LOGGER.info("[BW] " + key + " -> " + fluidTextures.get(key));
@@ -127,22 +131,28 @@ public class BigWater {
 		);
 	}
 
-	private static void checkCustomTextures(String blockID){
-		TextureAtlasSprite stillSprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(Identifier.fromNamespaceAndPath(MOD_ID,"block/" + blockID + "_still"));
-		if (stillSprite.contents().name().toString().equals("minecraft:missingno")) stillSprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(Identifier.fromNamespaceAndPath("minecraft","block/" + blockID + "_still"));
-		fluidTextures.put("minecraft:block/"+blockID+"_still", stillSprite);
-		TextureAtlasSprite flowSprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(Identifier.fromNamespaceAndPath(MOD_ID,"block/" + blockID + "_flow"));
-		if (flowSprite.contents().name().toString().equals("minecraft:missingno")) flowSprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(Identifier.fromNamespaceAndPath("minecraft","block/" + blockID + "_flow"));
-		fluidTextures.put("minecraft:block/"+blockID+"_flow", flowSprite);
+	private static void checkCustomTextures(Identifier blockID){
+		TextureAtlasSprite stillSprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(Identifier.fromNamespaceAndPath(MOD_ID,"block/" + blockID.getPath() + "_still"));
+		if (stillSprite.contents().name().toString().equals("minecraft:missingno")) stillSprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(Identifier.fromNamespaceAndPath(blockID.getNamespace(),"block/" + blockID.getPath() + "_still"));
+		fluidTextures.put(blockID.getNamespace() + ":block/" + blockID.getPath()+"_still", stillSprite);
+		TextureAtlasSprite flowSprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(Identifier.fromNamespaceAndPath(MOD_ID,"block/" + blockID.getPath() + "_flow"));
+		if (flowSprite.contents().name().toString().equals("minecraft:missingno")) flowSprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(Identifier.fromNamespaceAndPath(blockID.getNamespace(),"block/" + blockID.getPath() + "_flow"));
+		fluidTextures.put(blockID.getNamespace() + ":block/" + blockID.getPath()+"_flow", flowSprite);
 	}
 
 	public static Pair<Integer, Float> getTextureScale(String identifier){
 		if (Config.FORCE_FALLBACK_SCALE.get()){
 			return new Pair<>(Config.FALLBACK_SCALE.get(), 1.0f/Config.FALLBACK_SCALE.get());
 		}
-
-		if (textureScales.containsKey(identifier)){
-			return textureScales.get(identifier);
+		if (failedLookups.contains(identifier)) return new Pair<>(Config.FALLBACK_SCALE.get(), 1.0f/Config.FALLBACK_SCALE.get());
+		String shortKey;
+		try {
+			shortKey = identifier.split(":")[1];
+		} catch (ArrayIndexOutOfBoundsException a){
+			shortKey = identifier;
+		}
+		if (textureScales.containsKey(shortKey)){
+			return textureScales.get(shortKey);
 		}
 		if (!failedLookups.contains(identifier)){
 			failedLookups.add(identifier);

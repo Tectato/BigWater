@@ -51,10 +51,10 @@ abstract class SodiumFluidRendererRedirect {
         if (flowing) { // Flowing
             mirrorU = flow.x == 0.0d;
             mirrorV = false;
-            scaleData = BigWater.getTextureScale(sprites.flowingMaterial().sprite().contents().name().getPath());
+            scaleData = BigWater.getTextureScale(sprites.flowingMaterial().sprite().contents().name().toString());
         } else { // Still
             mirrorU = true;
-            scaleData = BigWater.getTextureScale(sprites.stillMaterial().sprite().contents().name().getPath());
+            scaleData = BigWater.getTextureScale(sprites.stillMaterial().sprite().contents().name().toString());
         }
 
         textureScale = scaleData.getA();
@@ -87,7 +87,7 @@ abstract class SodiumFluidRendererRedirect {
     )
     private void writeBottomQuadRedirect(DefaultFluidRenderer instance, ChunkModelBuilder builder, TranslucentGeometryCollector collector, Material material, BlockPos offset, ModelQuadView quad, ModelQuadFacing facing, boolean flip) {
         FluidModel sprites = ((FluidRendererAccess)instance).bigwater$getSprites();
-        Pair<Integer, Float> scaleData = BigWater.getTextureScale(sprites.flowingMaterial().sprite().contents().name().getPath());
+        Pair<Integer, Float> scaleData = BigWater.getTextureScale(sprites.flowingMaterial().sprite().contents().name().toString());
         int textureScale = scaleData.getA();
         BlockPos pos = ((FluidRendererAccess)instance).bigwater$getPos();
         bigwater$writeFlatQuad(instance, builder, collector, material, offset, quad, facing, flip, getTexPos(pos.getX(), textureScale, false), getTexPos(pos.getZ(), textureScale, true), scaleData);
@@ -105,7 +105,7 @@ abstract class SodiumFluidRendererRedirect {
         FluidRendererAccess accessor = ((FluidRendererAccess)instance);
         Direction dir = accessor.bigwater$getDirection();
         FluidModel sprites = ((FluidRendererAccess)instance).bigwater$getSprites();
-        Pair<Integer, Float> scaleData = BigWater.getTextureScale(sprites.flowingMaterial().sprite().contents().name().getPath());
+        Pair<Integer, Float> scaleData = BigWater.getTextureScale(sprites.flowingMaterial().sprite().contents().name().toString());
         int textureScale = scaleData.getA();
         BlockPos pos = accessor.bigwater$getPos();
         int uPos = 0;
