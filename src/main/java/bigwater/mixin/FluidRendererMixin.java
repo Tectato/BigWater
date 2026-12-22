@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.FluidRenderer;
+import net.minecraft.client.renderer.block.FluidStateModelSet;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,8 +16,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -26,41 +30,54 @@ import java.util.Iterator;
 
 @Mixin(FluidRenderer.class)
 public class FluidRendererMixin implements FluidRendererAccess {
-    @Unique
-    BlockPos pos;
+    @Final
+    @Shadow
+    public FluidStateModelSet fluidModels;
 
     @Unique
-    FluidState state;
+    BlockPos bigwater$pos;
 
     @Unique
-    Vec3 flow;
+    FluidModel bigwater$sprites;
 
     @Unique
-    Direction direction;
+    FluidState bigwater$state;
+
+    @Unique
+    Vec3 bigwater$flow;
+
+    @Unique
+    Direction bigwater$direction;
 
     @Override
-    public void setPos(BlockPos pos){this.pos = pos;}
+    public void bigwater$setPos(BlockPos pos){this.bigwater$pos = pos;}
 
     @Override
-    public BlockPos getPos() {return pos;}
+    public BlockPos bigwater$getPos() {return bigwater$pos;}
 
     @Override
-    public void setFluidState(FluidState state){this.state = state;}
+    public void bigwater$setSprites(FluidModel sprites){this.bigwater$sprites = sprites;}
 
     @Override
-    public FluidState getFluidState(){return state;}
+    public FluidModel bigwater$getSprites(){return this.bigwater$sprites;}
 
     @Override
-    public void setFlow(Vec3 flow){this.flow = flow;}
+    public void bigwater$setFluidState(FluidState state){this.bigwater$state = state;}
 
     @Override
-    public Vec3 getFlow(){return flow;}
+    public FluidState bigwater$getFluidState(){return bigwater$state;}
 
     @Override
-    public void setDirection(Direction dir){direction = dir;}
+    public void bigwater$setFlow(Vec3 flow){this.bigwater$flow = flow;}
 
     @Override
-    public Direction getDirection(){return direction;}
+    public Vec3 bigwater$getFlow(){return bigwater$flow;}
+
+    @Override
+    public void bigwater$setDirection(Direction dir){bigwater$direction = dir;}
+
+    @Override
+    public Direction bigwater$getDirection(){return bigwater$direction;}
 
 
     @Inject(
@@ -70,9 +87,10 @@ public class FluidRendererMixin implements FluidRendererAccess {
             method = "Lnet/minecraft/client/renderer/block/FluidRenderer;tesselate(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/client/renderer/block/FluidRenderer$Output;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)V"
     )
     public void tesselateHeadInject(BlockAndTintGetter level, BlockPos pos, FluidRenderer.Output output, BlockState blockState, FluidState fluidState, CallbackInfo ci){
-        setPos(pos);
-        setFluidState(fluidState);
-        setFlow(fluidState.getFlow(level, pos));
+        bigwater$setSprites(fluidModels.get(fluidState));
+        bigwater$setPos(pos);
+        bigwater$setFluidState(fluidState);
+        bigwater$setFlow(fluidState.getFlow(level, pos));
     }
 
     @Inject(
@@ -122,7 +140,7 @@ public class FluidRendererMixin implements FluidRendererAccess {
                                         Iterator var40,
                                         Direction faceDir
                                      ){
-        setDirection(faceDir);
+        bigwater$setDirection(faceDir);
     }
 
     @ModifyExpressionValue(
