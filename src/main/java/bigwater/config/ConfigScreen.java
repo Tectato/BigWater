@@ -31,7 +31,13 @@ public class ConfigScreen extends Screen {
     @Override
     public void onClose() {
         if (parent != null) {
-            BigWater.setConfig(BigWater.VAR_DEFAULTSCALE, String.valueOf(Integer.valueOf(scaleInput.getValue())));
+            int newScale;
+            try{
+                newScale = Integer.parseInt(scaleInput.getValue());
+            } catch (NumberFormatException e){
+                newScale = 1;
+            }
+            BigWater.setConfig(BigWater.VAR_DEFAULTSCALE, String.valueOf(newScale));
             BigWater.setConfig(BigWater.VAR_OVERRIDE, String.valueOf(overrideInput.selected()));
             BigWater.writeConfig();
             minecraft.setScreen(parent);
