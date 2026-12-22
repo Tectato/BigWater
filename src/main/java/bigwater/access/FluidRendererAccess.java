@@ -1,5 +1,6 @@
 package bigwater.access;
 
+import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.material.FluidState;
@@ -8,6 +9,9 @@ import net.minecraft.world.phys.Vec3;
 public interface FluidRendererAccess {
     void bigwater$setPos(BlockPos pos);
     BlockPos bigwater$getPos();
+
+    void bigwater$setSprites(FluidModel sprites);
+    FluidModel bigwater$getSprites();
 
     void bigwater$setFluidState(FluidState state);
     FluidState bigwater$getFluidState();

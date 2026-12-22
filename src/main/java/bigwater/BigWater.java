@@ -73,8 +73,11 @@ public class BigWater implements ClientModInitializer {
 								String id = String.valueOf(entry.getKey());
 								id = id.substring("bigwater:config/".length(),id.length() - 5);
 								Pair<Integer, Float> values = new Pair<>(scale, 1.0f/scale);
-								textureScales.put("minecraft:" + id, values);
-								textureScales.put("minecraft:flowing_" + id, values);
+								textureScales.put("block/" + id, values);
+								if (!(id.endsWith("_still") || id.endsWith("_flow"))) {
+									textureScales.put("block/" + id + "_still", values);
+									textureScales.put("block/" + id + "_flow", values);
+								}
 							} catch (Exception _){}
 
 						} catch(Exception e) {
