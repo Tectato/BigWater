@@ -8,6 +8,8 @@ import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.block.LiquidBlockRenderer;
+import net.minecraft.client.renderer.block.FluidStateModelSet;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,8 +19,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -28,11 +33,18 @@ import java.util.Iterator;
 
 @Mixin(LiquidBlockRenderer.class)
 public class FluidRendererMixin implements FluidRendererAccess {
+    @Final
+    @Shadow
+    public FluidStateModelSet fluidModels;
+
     @Unique
     BlockPos pos;
 
     @Unique
-    FluidState state;
+    FluidModel bigwater$sprites;
+
+    @Unique
+    FluidState bigwater$state;
 
     @Unique
     Vec3 flow;
@@ -47,7 +59,13 @@ public class FluidRendererMixin implements FluidRendererAccess {
     public BlockPos getPos() {return pos;}
 
     @Override
-    public void setFluidState(FluidState state){this.state = state;}
+    public void bigwater$setSprites(FluidModel sprites){this.bigwater$sprites = sprites;}
+
+    @Override
+    public FluidModel bigwater$getSprites(){return this.bigwater$sprites;}
+
+    @Override
+    public void bigwater$setFluidState(FluidState state){this.bigwater$state = state;}
 
     @Override
     public FluidState getFluidState(){return state;}
@@ -71,10 +89,11 @@ public class FluidRendererMixin implements FluidRendererAccess {
             ),
             method = "Lnet/minecraft/client/renderer/block/LiquidBlockRenderer;tesselate(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)V"
     )
-    public void tesselateHeadInject(net.minecraft.world.level.BlockAndTintGetter blockAndTintGetter, BlockPos blockPos, VertexConsumer vertexConsumer, BlockState blockState, FluidState fluidState, CallbackInfo ci){
-        setPos(pos);
-        setFluidState(fluidState);
-        setFlow(fluidState.getFlow(blockAndTintGetter, pos));
+    public void tesselateHeadInject(BlockAndTintGetter level, BlockPos pos, FluidRenderer.Output output, BlockState blockState, FluidState fluidState, CallbackInfo ci){
+        bigwater$setSprites(fluidModels.get(fluidState));
+        bigwater$setPos(pos);
+        bigwater$setFluidState(fluidState);
+        bigwater$setFlow(fluidState.getFlow(level, pos));
     }
 
     @Inject(
