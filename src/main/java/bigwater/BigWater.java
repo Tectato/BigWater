@@ -99,8 +99,6 @@ public class BigWater {
 		/*for(String key : fluidTextures.keySet()){
 			LOGGER.info("[BW] " + key + " -> " + fluidTextures.get(key));
 		}*/
-
-		}
 	}
 
 	private void addPackFinders(final AddPackFindersEvent event) {
@@ -150,7 +148,7 @@ public class BigWater {
 		if (Config.FORCE_FALLBACK_SCALE.get()){
 			return new Tuple<>(Config.FALLBACK_SCALE.get(), 1.0f/Config.FALLBACK_SCALE.get());
 		}
-		if (failedLookups.contains(identifier)) return new Tuple<>(defaultTextureScale, defaultScalant);
+		if (failedLookups.contains(identifier)) return new Tuple<>(Config.FALLBACK_SCALE.get(), 1.0f/Config.FALLBACK_SCALE.get());
 		String shortKey;
 		try {
 			shortKey = identifier.split(":")[1];
