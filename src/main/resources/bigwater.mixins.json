@@ -10,7 +10,6 @@
   },
   "client": [
     "FluidRendererMixin",
-    "FluidRendererRedirect",
-    "RespackoptsMixin"
+    "FluidRendererRedirect"
   ]
 }

@@ -64,36 +64,36 @@ public class BigWater {
 		textureScales.clear();
 		failedLookups.clear();
 		Map<ResourceLocation, Resource> resourceMap = manager.listResources("config", path -> path.toString().endsWith(".json"));
-			for (Map.Entry<ResourceLocation, Resource> entry : resourceMap.entrySet()) {
-				try(InputStream stream = manager.getResource(entry.getKey()).get().open()) {
-					BufferedReader streamReader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
-					JsonObject json = GsonHelper.parse(streamReader);
+		for (Map.Entry<ResourceLocation, Resource> entry : resourceMap.entrySet()) {
+			try(InputStream stream = manager.getResource(entry.getKey()).get().open()) {
+				BufferedReader streamReader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
+				JsonObject json = GsonHelper.parse(streamReader);
 
-					try {
-						int scale = json.get("textureScale").getAsInt();
-						String id = String.valueOf(entry.getKey());
-						id = id.substring("bigwater:config/".length(),id.length() - 5);
-						Tuple<Integer, Float> values = new Tuple<>(scale, 1.0f/scale);
-						textureScales.put("block/" + id, values);
-						if (!(id.endsWith("_still") || id.endsWith("_flow"))) {
-							textureScales.put("block/" + id + "_still", values);
-							textureScales.put("block/" + id + "_flow", values);
-						}
-					} catch (Exception e){}
+				try {
+					int scale = json.get("textureScale").getAsInt();
+					String id = String.valueOf(entry.getKey());
+					id = id.substring("bigwater:config/".length(),id.length() - 5);
+					Tuple<Integer, Float> values = new Tuple<>(scale, 1.0f/scale);
+					textureScales.put("block/" + id, values);
+					if (!(id.endsWith("_still") || id.endsWith("_flow"))) {
+						textureScales.put("block/" + id + "_still", values);
+						textureScales.put("block/" + id + "_flow", values);
+					}
+				} catch (Exception e){}
 
-				} catch(Exception e) {
-					LOGGER.error("[BigWater] Couldn't read config from file " + entry.getKey());
-					LOGGER.error(String.valueOf(e));
-				}
+			} catch(Exception e) {
+				LOGGER.error("[BigWater] Couldn't read config from file " + entry.getKey());
+				LOGGER.error(String.valueOf(e));
 			}
-			LOGGER.info("[BigWater] Read resource pack provided settings");
+		}
+		LOGGER.info("[BigWater] Read resource pack provided settings");
 
-			fluidTextures.clear();
+		fluidTextures.clear();
 
-			BuiltInRegistries.FLUID.forEach(fluid -> {
-				ResourceLocation id = BuiltInRegistries.FLUID.getKey(fluid);
-				checkCustomTextures(id);
-			});
+		BuiltInRegistries.FLUID.forEach(fluid -> {
+			ResourceLocation id = BuiltInRegistries.FLUID.getKey(fluid);
+			checkCustomTextures(id);
+		});
 
 		/*for(String key : fluidTextures.keySet()){
 			LOGGER.info("[BW] " + key + " -> " + fluidTextures.get(key));
@@ -153,9 +153,6 @@ public class BigWater {
 			shortKey = identifier.split(":")[1];
 		} catch (ArrayIndexOutOfBoundsException a){
 			shortKey = identifier;
-		}
-		if (override){
-			return new Tuple<>(Config.FALLBACK_SCALE.get(), 1.0f/Config.FALLBACK_SCALE.get());
 		}
 		if (textureScales.containsKey(shortKey)){
 			return textureScales.get(shortKey);

@@ -40,10 +40,10 @@ public class SodiumFluidRendererMixin implements FluidRendererAccess {
     Direction bigwater$direction;
 
     @Override
-    public void bigwater$setPos(BlockPos pos){this.pos = pos;}
+    public void bigwater$setPos(BlockPos pos){this.bigwater$pos = pos;}
 
     @Override
-    public BlockPos bigwater$getPos() {return pos;}
+    public BlockPos bigwater$getPos() {return bigwater$pos;}
 
     @Override
     public void bigwater$setSprites(TextureAtlasSprite[] sprites){this.bigwater$sprites = sprites;}
@@ -58,16 +58,16 @@ public class SodiumFluidRendererMixin implements FluidRendererAccess {
     public FluidState bigwater$getFluidState(){return bigwater$state;}
 
     @Override
-    public void bigwater$setFlow(Vec3 flow){this.flow = flow;}
+    public void bigwater$setFlow(Vec3 flow){this.bigwater$flow = flow;}
 
     @Override
-    public Vec3 bigwater$getFlow(){return flow;}
+    public Vec3 bigwater$getFlow(){return bigwater$flow;}
 
     @Override
-    public void bigwater$setDirection(Direction dir){direction = dir;}
+    public void bigwater$setDirection(Direction dir){bigwater$direction = dir;}
 
     @Override
-    public Direction bigwater$getDirection(){return direction;}
+    public Direction bigwater$getDirection(){return bigwater$direction;}
 
 
     @Inject(

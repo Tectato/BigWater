@@ -1,6 +1,6 @@
 package bigwater.mixin;
 
-import io.gitlab.jfronny.respackopts.mixin.ResourcePackManagerMixin;
+/*import io.gitlab.jfronny.respackopts.mixin.ResourcePackManagerMixin;
 import net.minecraft.server.packs.PackResources;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,4 +21,4 @@ public class RespackoptsMixin {
     public static void resolveDataLocationMixin(PackResources rpi, CallbackInfoReturnable<Path> cir){
         System.out.println("[RPO] Pack ID: " + rpi.packId());
     }
-}
+}*/
